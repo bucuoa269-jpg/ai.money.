@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>问题详情｜AI For Me</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer>
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const qid = params.get('id');
+      const container = document.getElementById('detail');
+      if (!qid) {
+        container.innerHTML = '<p>未指定问题编号。</p>';
+        return;
+      }
+      fetch('site_data.json')
+        .then(res => res.json())
+        .then(data => {
+          const item = data.find(d => d.id === qid);
+          if (!item) {
+            container.innerHTML = '<p>未找到对应的问题。</p>';
+            return;
+          }
+          // 填充详情
+          const title = document.createElement('h2');
+          title.textContent = `Q${item.id}：${item.question}`;
+          const idSpan = document.createElement('div');
+          idSpan.className = 'qa-id';
+          idSpan.textContent = `编号：${item.id}`;
+          const answer = document.createElement('div');
+          answer.className = 'answer';
+          answer.textContent = item.answer;
+          container.appendChild(title);
+          container.appendChild(idSpan);
+          container.appendChild(answer);
+        })
+        .catch(err => {
+          console.error(err);
+          container.innerHTML = '<p>加载数据时出错。</p>';
+        });
+    });
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="site-title" style="padding:1rem;">AI For Me</h1>
+  </header>
+  <main class="content">
+    <div class="detail-container" id="detail">
+      <!-- JavaScript 会动态插入内容 -->
+    </div>
+    <div style="text-align:center; margin-top:1.5rem;">
+      <a href="index.html" class="read-more">← 返回首页</a>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <p>本站提供的信息仅供参考，不构成任何投资或决策建议。</p>
+    <p>© 2026 <span class="brand-name">AI For Me</span>｜链屿</p>
+  </footer>
+</body>
+</html>
